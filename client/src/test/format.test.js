@@ -8,6 +8,11 @@ describe('formatDuration', () => {
     [12400, '12.4 s'],
     [125000, '2m 5s'],
     [3_900_000, '1h 5m'],
+    // Values that round up into the next unit move to that unit.
+    [999.7, '1.0 s'],
+    [59_960, '1m 0s'],
+    [119_500, '2m 0s'],
+    [3_599_600, '1h 0m'],
   ])('%s -> %s', (input, out) => expect(formatDuration(input)).toBe(out));
 });
 

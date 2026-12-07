@@ -2,13 +2,13 @@
 export function formatDuration(ms) {
   if (ms == null || Number.isNaN(Number(ms))) return '—';
   const n = Number(ms);
-  if (n < 1000) return `${Math.round(n)} ms`;
-  if (n < 60000) return `${(n / 1000).toFixed(1)} s`;
-  const m = Math.floor(n / 60000);
-  const s = Math.round((n % 60000) / 1000);
-  if (m < 60) return `${m}m ${s}s`;
-  const h = Math.floor(m / 60);
-  return `${h}h ${m % 60}m`;
+  // Pick the unit after rounding, so 999.7 ms is "1.0 s" and 119.5 s is "2m 0s", never "1m 60s".
+  if (Math.round(n) < 1000) return `${Math.round(n)} ms`;
+  if (Math.round(n / 100) < 600) return `${(n / 1000).toFixed(1)} s`;
+  const total = Math.round(n / 1000);
+  const m = Math.floor(total / 60);
+  if (m < 60) return `${m}m ${total % 60}s`;
+  return `${Math.floor(m / 60)}h ${m % 60}m`;
 }
 
 /** "just now", "5 min ago", "3 h ago", or a date for older values. */
