@@ -17,12 +17,18 @@ export function verifyToken(token, secret) {
   }
 }
 
-export function cookieOptions(secure) {
+/**
+ * Cookie flags for the session token. When the token is given, the cookie expires together
+ * with it (JWT_EXPIRES_IN), instead of a fixed 24 h that could end a 7-day session early or
+ * keep a dead 8-hour token around for a further 16 hours.
+ */
+export function cookieOptions(secure, token) {
+  const exp = token ? jwt.decode(token)?.exp : undefined;
   return {
     httpOnly: true,
     sameSite: 'strict',
     secure: Boolean(secure),
     path: '/',
-    maxAge: 1000 * 60 * 60 * 24,
+    maxAge: exp ? Math.max(0, exp * 1000 - Date.now()) : 1000 * 60 * 60 * 24,
   };
 }
