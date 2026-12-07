@@ -27,6 +27,7 @@ Durable knowledge about AegisHeal for future maintainers and AI assistants: deci
 - **Seed while the server is stopped** — both write the same JSON file.
 - The guided demo injects 3 faults while `maxConcurrentRecoveries` is 2: the third waits — this is the blast-radius guardrail working, not a bug.
 - Sign-in lockout must look identical for unknown e-mails (same message, code and dummy-hash timing); they are tracked in memory only, capped at 10,000 entries (oldest evicted), and reset on restart.
+- Saved settings are restored per section on start-up: an invalid section falls back to its defaults alone, and unknown action ids are dropped, so an upgrade never silently flips the agent back to autonomous.
 
 ## Conventions
 
