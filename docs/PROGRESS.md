@@ -53,6 +53,7 @@ Overall completion: **100 % of synopsis scope** + extra features. Legend: ✅ do
 5. Sessions lost on every dev restart → persisted dev secret + `npm run setup`.
 6. Report days bucketed in UTC → viewer timezone offset.
 7. `upgrade-insecure-requests` would break plain-HTTP LAN deployments → only with HTTPS.
+8. Lockout revealed which e-mails exist (real accounts said "locked", unknown ones never did) → unknown e-mails lock the same way, in a bounded in-memory table.
 
 ## Future ideas
 

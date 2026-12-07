@@ -26,6 +26,7 @@ Durable knowledge about AegisHeal for future maintainers and AI assistants: deci
 - **Without `JWT_SECRET`**, dev uses a secret persisted in `server/data/.jwt-secret`; production refuses to start.
 - **Seed while the server is stopped** — both write the same JSON file.
 - The guided demo injects 3 faults while `maxConcurrentRecoveries` is 2: the third waits — this is the blast-radius guardrail working, not a bug.
+- Sign-in lockout must look identical for unknown e-mails (same message, code and dummy-hash timing); they are tracked in memory only, capped at 10,000 entries (oldest evicted), and reset on restart.
 
 ## Conventions
 

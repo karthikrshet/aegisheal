@@ -32,6 +32,32 @@ describe('UserService', () => {
     await expect(users.authenticate('admin@test.local', 'Admin@12345')).rejects.toThrow(/locked/);
   });
 
+  it('locks unknown e-mails the same way, so the lockout does not reveal which accounts exist', async () => {
+    const outcome = async (email) => {
+      try {
+        await users.authenticate(email, 'wrong');
+        return 'signed in';
+      } catch (err) {
+        return `${err.code ?? ''}:${err.message}`;
+      }
+    };
+    for (let i = 0; i < 6; i += 1) {
+      expect(await outcome('ghost@test.local')).toBe(await outcome('admin@test.local'));
+    }
+    expect(await outcome('ghost@test.local')).toMatch(/^LOCKED:.*locked/);
+  });
+
+  it('keeps the unknown-e-mail lockout table bounded', async () => {
+    users = new UserService(new JsonStore(null), { unknownAttemptsLimit: 10 });
+    for (let i = 0; i < 25; i += 1) {
+      await expect(users.authenticate(`ghost${i}@test.local`, 'wrong')).rejects.toThrow(/Invalid/);
+    }
+    expect(users.unknownAttempts.size).toBe(10);
+    // The oldest entries are the ones dropped.
+    expect(users.unknownAttempts.has('ghost0@test.local')).toBe(false);
+    expect(users.unknownAttempts.has('ghost24@test.local')).toBe(true);
+  });
+
   it('protects the last administrator', async () => {
     const op = await users.create({ name: 'Op', email: 'op@test.local', password: 'Operator1', role: 'operator' });
     expect(() => users.update(op.id, admin.id, { role: 'viewer' })).toThrow(/last active administrator/);
