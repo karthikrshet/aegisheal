@@ -1,6 +1,6 @@
 import { badRequest } from '../lib/errors.js';
 import { eventBus } from '../lib/eventBus.js';
-import { defaultSettings, settingsSchema } from './defaults.js';
+import { ACTION_IDS, defaultSettings, settingsSchema } from './defaults.js';
 
 /** Deep-merge plain objects (arrays are replaced, not merged). */
 function merge(base, patch) {
@@ -11,14 +11,29 @@ function merge(base, patch) {
   return out;
 }
 
+/**
+ * Restore saved settings section by section. A section that no longer validates (for example a
+ * range tightened in a newer version) falls back to its defaults on its own, so one stale value
+ * cannot silently reset the rest, such as switching an observe-only agent back to autonomous.
+ * Unknown action ids are dropped rather than re-enabling every action.
+ */
+function restore(defaults, saved) {
+  const out = { ...defaults };
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return out;
+  for (const [key, section] of Object.entries(settingsSchema.shape)) {
+    let value = merge(defaults[key], saved[key]);
+    if (key === 'allowedActions' && Array.isArray(value)) value = value.filter((id) => ACTION_IDS.includes(id));
+    const parsed = section.safeParse(value);
+    if (parsed.success) out[key] = parsed.data;
+  }
+  return out;
+}
+
 export class SettingsService {
   constructor(store, config) {
     this.store = store;
     this.defaults = defaultSettings(config);
-    const saved = store.getDoc('settings');
-    const merged = merge(this.defaults, saved || {});
-    const parsed = settingsSchema.safeParse(merged);
-    this.current = parsed.success ? parsed.data : this.defaults;
+    this.current = settingsSchema.parse(restore(this.defaults, store.getDoc('settings')));
     store.setDoc('settings', this.current);
   }
 
