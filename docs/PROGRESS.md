@@ -57,6 +57,7 @@ Overall completion: **100 % of synopsis scope** + extra features. Legend: ✅ do
 9. Report totals counted incidents from the day before the trend's first bucket → the window starts at the viewer's local midnight.
 10. Incident `from`/`to` filters compared ISO strings, so `…12:00:00Z` excluded `…12:00:00.500Z` → compare parsed instants.
 11. Session cookie always lived 24 h whatever `JWT_EXPIRES_IN` said → cookie expires with the token.
+12. A disabled admin could not be demoted or deleted while one other admin was active ("last administrator") → only active admins count.
 
 ## Future ideas
 

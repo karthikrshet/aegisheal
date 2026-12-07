@@ -134,7 +134,8 @@ export class UserService {
   update(actorId, id, patch) {
     const user = this.getRaw(id);
     if (!user) throw notFound('User not found');
-    const demotesAdmin = user.role === 'admin' && ((patch.role && patch.role !== 'admin') || patch.active === false);
+    // Only an active admin counts towards "last administrator"; a disabled one can always be changed.
+    const demotesAdmin = user.role === 'admin' && user.active && ((patch.role && patch.role !== 'admin') || patch.active === false);
     if (demotesAdmin && this.adminCount() <= 1) throw conflict('Cannot remove the last active administrator');
     if (actorId === id && (patch.active === false || (patch.role && patch.role !== user.role))) {
       throw forbidden('You cannot change your own role or disable yourself');
@@ -164,7 +165,7 @@ export class UserService {
     const user = this.getRaw(id);
     if (!user) throw notFound('User not found');
     if (actorId === id) throw forbidden('You cannot delete your own account');
-    if (user.role === 'admin' && this.adminCount() <= 1) throw conflict('Cannot delete the last administrator');
+    if (user.role === 'admin' && user.active && this.adminCount() <= 1) throw conflict('Cannot delete the last administrator');
     this.store.remove('users', id);
     return true;
   }

@@ -65,6 +65,17 @@ describe('UserService', () => {
     expect(() => users.remove(admin.id, admin.id)).toThrow(/own account/);
   });
 
+  it('lets the active admin demote or delete a disabled admin', async () => {
+    const old = await users.create({ name: 'Old', email: 'old@test.local', password: 'OldAdmin1', role: 'admin' });
+    users.update(admin.id, old.id, { active: false });
+    expect(users.update(admin.id, old.id, { role: 'viewer' }).role).toBe('viewer');
+    users.update(admin.id, old.id, { role: 'admin' });
+    expect(users.remove(admin.id, old.id)).toBe(true);
+    // The only active admin is still protected.
+    const op = await users.create({ name: 'Op2', email: 'op2@test.local', password: 'Operator1', role: 'operator' });
+    expect(() => users.update(op.id, admin.id, { active: false })).toThrow(/last active administrator/);
+  });
+
   it('changing password bumps the token version', async () => {
     const before = users.getRaw(admin.id).tokenVersion;
     await users.changePassword(admin.id, 'Admin@12345', 'NewPass123');
