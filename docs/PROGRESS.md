@@ -55,6 +55,7 @@ Overall completion: **100 % of synopsis scope** + extra features. Legend: ✅ do
 7. `upgrade-insecure-requests` would break plain-HTTP LAN deployments → only with HTTPS.
 8. Lockout revealed which e-mails exist (real accounts said "locked", unknown ones never did) → unknown e-mails lock the same way, in a bounded in-memory table.
 9. Report totals counted incidents from the day before the trend's first bucket → the window starts at the viewer's local midnight.
+10. Incident `from`/`to` filters compared ISO strings, so `…12:00:00Z` excluded `…12:00:00.500Z` → compare parsed instants.
 
 ## Future ideas
 

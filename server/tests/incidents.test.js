@@ -56,6 +56,18 @@ describe('IncidentRepository', () => {
     expect(repo.query({ status: 'active' }).total).toBe(25);
   });
 
+  it('filters by time, not by string order, so timestamps without milliseconds work', () => {
+    const at = (iso) => repo.update(repo.create(anomaly({ serviceId: iso }), 'autonomous'), { detectedAt: iso });
+    at('2026-03-10T11:59:59.900Z');
+    at('2026-03-10T12:00:00.000Z');
+    at('2026-03-10T12:00:00.500Z');
+    at('2026-03-10T12:00:01.000Z');
+    const ids = (q) => repo.query({ limit: 100, ...q }).items.map((i) => i.detectedAt).sort();
+    expect(ids({ from: '2026-03-10T12:00:00Z' })).toEqual(['2026-03-10T12:00:00.000Z', '2026-03-10T12:00:00.500Z', '2026-03-10T12:00:01.000Z']);
+    expect(ids({ to: '2026-03-10T12:00:00Z' })).toEqual(['2026-03-10T11:59:59.900Z', '2026-03-10T12:00:00.000Z']);
+    expect(ids({ from: '2026-03-10T12:00:00Z', to: '2026-03-10T12:00:00.5Z' })).toEqual(['2026-03-10T12:00:00.000Z', '2026-03-10T12:00:00.500Z']);
+  });
+
   it('summaries never include heavy nested data', () => {
     const s = summary(repo.create(anomaly(), 'autonomous'));
     expect(s).not.toHaveProperty('timeline');
