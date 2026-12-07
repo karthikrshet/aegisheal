@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { hashPassword, validatePasswordStrength, verifyPassword } from '../src/auth/password.js';
 import { hasRole } from '../src/auth/roles.js';
-import { signToken, verifyToken } from '../src/auth/tokens.js';
+import { cookieOptions, signToken, verifyToken } from '../src/auth/tokens.js';
 
 describe('password policy', () => {
   it.each([
@@ -37,6 +37,16 @@ describe('roles', () => {
 
 describe('tokens', () => {
   const secret = 'x'.repeat(40);
+  it.each([
+    ['8h', 8 * 3600],
+    ['7d', 7 * 86400],
+    ['15m', 15 * 60],
+  ])('keeps the cookie exactly as long as a %s token', (expiresIn, seconds) => {
+    const token = signToken({ id: 'usr_test', role: 'viewer' }, { secret, expiresIn });
+    const { maxAge } = cookieOptions(false, token);
+    expect(Math.abs(maxAge - seconds * 1000)).toBeLessThan(2000);
+  });
+
   it('signs and verifies', () => {
     const token = signToken({ id: 'usr_1', role: 'admin', tokenVersion: 2 }, { secret, expiresIn: '1h' });
     const payload = verifyToken(token, secret);
