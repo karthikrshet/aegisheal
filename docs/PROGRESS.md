@@ -59,6 +59,7 @@ Overall completion: **100 % of synopsis scope** + extra features. Legend: ✅ do
 11. Session cookie always lived 24 h whatever `JWT_EXPIRES_IN` said → cookie expires with the token.
 12. A disabled admin could not be demoted or deleted while one other admin was active ("last administrator") → only active admins count.
 13. One invalid saved setting reset all settings to defaults on start-up (e.g. observe mode back to autonomous) → restore per section, drop unknown action ids.
+14. A live events stream kept sending to users who were disabled, demoted or changed password → the stream re-checks the session and closes.
 
 ## Future ideas
 

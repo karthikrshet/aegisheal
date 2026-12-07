@@ -22,6 +22,7 @@ export function authenticate(users, secret) {
       return next(unauthorized('Session is no longer valid'));
     }
     req.user = users.toPublic(user);
+    req.tokenVersion = payload.tv;
     next();
   };
 }
