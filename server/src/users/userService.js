@@ -4,13 +4,39 @@ import { badRequest, conflict, forbidden, notFound, unauthorized } from '../lib/
 
 const MAX_FAILED = 5;
 const LOCK_MS = 15 * 60 * 1000;
+// Unknown e-mails are tracked in memory only, capped so the table cannot grow without bound.
+const UNKNOWN_ATTEMPTS_LIMIT = 10_000;
 // Hash compared against for unknown e-mails, so they take as long as wrong passwords (no user enumeration).
 let dummyHash = null;
 const getDummyHash = async () => (dummyHash ??= await hashPassword('dummy-password-for-timing-1'));
 
+const lockedError = () =>
+  Object.assign(unauthorized('Account temporarily locked after too many failed attempts. Try again later.'), { code: 'LOCKED' });
+
 export class UserService {
-  constructor(store) {
+  constructor(store, { unknownAttemptsLimit = UNKNOWN_ATTEMPTS_LIMIT } = {}) {
     this.store = store;
+    // Failed sign-ins for e-mails with no account. They lock exactly like real accounts, so
+    // the lockout message and its timing do not reveal which e-mails exist.
+    this.unknownAttempts = new Map();
+    this.unknownAttemptsLimit = unknownAttemptsLimit;
+  }
+
+  recordUnknownFailure(key) {
+    const now = Date.now();
+    const previous = this.unknownAttempts.get(key);
+    const entry = previous && !(previous.lockedUntil && previous.lockedUntil <= now) ? previous : { failed: 0, lockedUntil: null };
+    entry.failed += 1;
+    if (entry.failed >= MAX_FAILED) {
+      entry.lockedUntil = now + LOCK_MS;
+      entry.failed = 0;
+    }
+    // Re-insert so the Map's order is least recently used first, then evict beyond the cap.
+    this.unknownAttempts.delete(key);
+    this.unknownAttempts.set(key, entry);
+    while (this.unknownAttempts.size > this.unknownAttemptsLimit) {
+      this.unknownAttempts.delete(this.unknownAttempts.keys().next().value);
+    }
   }
 
   toPublic(u) {
@@ -62,12 +88,14 @@ export class UserService {
   async authenticate(email, password) {
     const user = this.byEmail(email);
     if (!user) {
+      const key = String(email || '').trim().toLowerCase();
+      const known = this.unknownAttempts.get(key);
+      if (known?.lockedUntil && known.lockedUntil > Date.now()) throw lockedError();
       await verifyPassword(String(password), await getDummyHash());
+      this.recordUnknownFailure(key);
       throw unauthorized('Invalid e-mail or password');
     }
-    if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) {
-      throw Object.assign(unauthorized('Account temporarily locked after too many failed attempts. Try again later.'), { code: 'LOCKED' });
-    }
+    if (user.lockedUntil && new Date(user.lockedUntil) > new Date()) throw lockedError();
     const ok = await verifyPassword(password, user.passwordHash);
     if (!ok) {
       user.failedLogins = (user.failedLogins || 0) + 1;
