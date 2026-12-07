@@ -103,8 +103,15 @@ export class IncidentRepository {
     else if (status) rows = rows.filter((i) => i.status === status);
     if (serviceId) rows = rows.filter((i) => i.serviceId === serviceId);
     if (severity) rows = rows.filter((i) => i.severity === severity);
-    if (from) rows = rows.filter((i) => i.detectedAt >= from);
-    if (to) rows = rows.filter((i) => i.detectedAt <= to);
+    // Compare instants, not strings: "…12:00:00Z" sorts after "…12:00:00.500Z" as text.
+    if (from) {
+      const fromMs = Date.parse(from);
+      rows = rows.filter((i) => Date.parse(i.detectedAt) >= fromMs);
+    }
+    if (to) {
+      const toMs = Date.parse(to);
+      rows = rows.filter((i) => Date.parse(i.detectedAt) <= toMs);
+    }
     if (q) {
       const needle = q.toLowerCase();
       rows = rows.filter((i) =>
