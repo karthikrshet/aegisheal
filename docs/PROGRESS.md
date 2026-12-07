@@ -54,6 +54,7 @@ Overall completion: **100 % of synopsis scope** + extra features. Legend: ✅ do
 6. Report days bucketed in UTC → viewer timezone offset.
 7. `upgrade-insecure-requests` would break plain-HTTP LAN deployments → only with HTTPS.
 8. Lockout revealed which e-mails exist (real accounts said "locked", unknown ones never did) → unknown e-mails lock the same way, in a bounded in-memory table.
+9. Report totals counted incidents from the day before the trend's first bucket → the window starts at the viewer's local midnight.
 
 ## Future ideas
 

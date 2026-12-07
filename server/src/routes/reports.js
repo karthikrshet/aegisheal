@@ -15,13 +15,18 @@ export function reportRoutes(engine) {
 
   r.get('/summary', validate({ query }), (req, res) => {
     const { days, tz } = req.validQuery;
-    const dayKey = (ms) => new Date(ms + tz * 60000).toISOString().slice(0, 10);
-    const since = Date.now() - days * 86400000;
+    const DAY = 86400000;
+    const offset = tz * 60000;
+    const now = Date.now();
+    const dayKey = (ms) => new Date(ms + offset).toISOString().slice(0, 10);
+    // Start at the viewer's local midnight of the oldest bucket, so the totals below count
+    // exactly the incidents that appear in the daily trend.
+    const since = Math.floor((now + offset) / DAY) * DAY - offset - (days - 1) * DAY;
     const rows = incidents.all().filter((i) => new Date(i.detectedAt).getTime() >= since);
 
     const byDay = new Map();
     for (let d = days - 1; d >= 0; d -= 1) {
-      const key = dayKey(Date.now() - d * 86400000);
+      const key = dayKey(now - d * DAY);
       byDay.set(key, { date: key, incidents: 0, resolved: 0, escalated: 0, mttrTotal: 0, mttrCount: 0 });
     }
     for (const i of rows) {
