@@ -99,8 +99,8 @@ npm run dev
 ## Linux (Ubuntu / Debian)
 
 ```bash
-# Node.js 20 from NodeSource
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+# Node.js 22 from NodeSource
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 ```
 
 ```bash
