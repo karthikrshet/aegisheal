@@ -4,7 +4,7 @@
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `'node' is not recognized` / `command not found: node` | Node.js not installed or terminal opened before install | Install Node.js 20 LTS, close and reopen the terminal |
+| `'node' is not recognized` / `command not found: node` | Node.js not installed or terminal opened before install | Install Node.js 22 LTS, close and reopen the terminal |
 | `npm ERR! engine` or syntax errors at start | Node.js older than 20 | `node -v`; upgrade to 20+ |
 | `npm install` hangs or fails with network errors | proxy / firewall | `npm config set registry https://registry.npmjs.org/` and retry; on restricted networks try another connection |
 | PowerShell: *running scripts is disabled* | execution policy | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` or use Command Prompt |

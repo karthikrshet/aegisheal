@@ -1,7 +1,7 @@
 # ── AegisHeal production image ─────────────────────────────────
 # Build:  docker build -t aegisheal .
 # Run:    docker run -p 4000:4000 -e JWT_SECRET=$(openssl rand -hex 48) aegisheal
-FROM node:20-alpine AS build
+FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY server/package.json server/
@@ -10,7 +10,7 @@ RUN npm ci
 COPY . .
 RUN npm run build --workspace client
 
-FROM node:20-alpine
+FROM node:22-alpine
 ENV NODE_ENV=production API_PORT=4000 DATA_DIR=/data
 WORKDIR /app
 COPY package.json package-lock.json ./
